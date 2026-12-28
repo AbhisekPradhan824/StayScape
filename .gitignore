@@ -1,0 +1,30 @@
+# Compiled & Maven/Gradle
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Eclipse / STS
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.project
+.classpath
+
+# Secrets & local profiles
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# React / Vite
+node_modules/
+dist/
