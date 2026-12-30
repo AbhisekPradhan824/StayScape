@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +56,9 @@ public class BookingServiceImpl implements BookingService {
   private final ObjectMapper objectMapper;
   private final long holdTtlMinutes;
   private final long idempotencyTtlHours;
+  
+  @Value("${stayscape.booking.expiration-batch-size:200}")
+  private int expirationBatchSize;
 
   public BookingServiceImpl(
       BookingRepository bookingRepository,
@@ -308,4 +312,30 @@ public class BookingServiceImpl implements BookingService {
     String shortCode = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
     return "BK-" + shortCode;
   }
+  
+  
+  @Override
+  @Transactional
+  public int expirePendingBookings(Instant cutoff) {
+    List<Booking> expiredBookings =
+        bookingRepository.findExpiredBookings(
+            BookingStatus.PENDING, cutoff, PageRequest.of(0, expirationBatchSize));
+
+    if (expiredBookings.isEmpty()) {
+      return 0;
+    }
+
+    for (Booking booking : expiredBookings) {
+      booking.setStatus(BookingStatus.EXPIRED);
+      booking.setExpiresAt(null);
+      Booking savedBooking = bookingRepository.save(booking);
+
+      appendOutboxEvent(savedBooking, "BookingExpired", "Hold TTL expired");
+    }
+
+    return expiredBookings.size();
+  }
+
+
+  
 }

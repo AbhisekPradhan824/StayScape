@@ -1,11 +1,14 @@
 package com.stayscape.booking.service;
 
+import java.time.Instant;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.stayscape.booking.dto.BookingResponse;
 import com.stayscape.booking.dto.BookingSummaryResponse;
 import com.stayscape.booking.dto.CreateBookingRequest;
 import com.stayscape.booking.entity.BookingStatus;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 public interface BookingService {
 
@@ -23,4 +26,7 @@ public interface BookingService {
   BookingResponse confirmBooking(Long bookingId);
 
   BookingResponse cancelBooking(Long bookingId, String reason);
+  
+  int expirePendingBookings(Instant cutoff);
+
 }
