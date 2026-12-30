@@ -66,5 +66,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 		      @Param("checkOutDate") LocalDate checkOutDate,
 		      @Param("now") Instant now);
 	
+	@Query("""
+	        SELECT b FROM Booking b
+	        WHERE b.status = :status
+	          AND b.expiresAt IS NOT NULL
+	          AND b.expiresAt <= :cutoff
+	        ORDER BY b.expiresAt ASC
+	        """)
+	List<Booking> findExpiredBookings(
+	        @Param("status") BookingStatus status,
+	        @Param("cutoff") Instant cutoff,
+	        Pageable pageable);
+
+	
 	
 }
